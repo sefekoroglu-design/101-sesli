@@ -69,9 +69,33 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px}
 .top h2{margin:0;font-size:20px;flex:1 1 auto}
 .top h2 small{font-weight:400;color:var(--mut);font-size:14px;margin-left:6px}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:14px;align-items:start}
-@media(max-width:940px){.app{grid-template-columns:minmax(0,1fr)}}
-.side{display:grid;gap:12px}
+.app{display:grid;gap:14px;align-items:start;grid-template-columns:272px minmax(0,1fr) 272px;grid-template-areas:"a m b"}
+#main{grid-area:m}.colA{grid-area:a}.colB{grid-area:b}
+.col{display:flex;flex-direction:column;gap:10px;position:sticky;top:8px;height:calc(100vh - 16px)}
+.col>.box{display:flex;flex-direction:column;min-height:0}
+#bxVoice{flex:0 1 auto;max-height:55%;overflow-y:auto}
+#bxChat{flex:1 1 0;min-height:170px}
+#bxScore{flex:0 1 auto;max-height:45%;overflow-y:auto}
+#bxEv{flex:1 1 0;min-height:150px}
+.col .feed{flex:1 1 auto;min-height:0}
+.tabs{display:none;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:5px}
+.tabs button{flex:1;border:0;min-height:44px;background:transparent;font-size:15px;position:relative}
+.tabs button.on{background:var(--acc);color:#241800;font-weight:700}
+.bdg{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--c0);color:#fff;font-size:12px;margin-left:6px;padding:0 5px}
+@media(max-width:1199px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-areas:"m" "t" "a" "b"}
+  .tabs{display:flex;grid-area:t}
+  .col{position:static;height:auto}
+  #bxVoice,#bxScore{max-height:none}
+  .col>.box{flex:none!important;overflow:visible}
+  .col .feed{height:230px;flex:none}
+  .app[data-tab=a] .colB,.app[data-tab=b] .colA{display:none}
+}
+@media(min-width:760px) and (max-width:1199px){
+  .app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"m m" "a b"}
+  .tabs{display:none}
+  .app[data-tab] .colA,.app[data-tab] .colB{display:flex}
+}
 .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
 .box h3{margin:0 0 8px;font-size:15px}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#2a1a0c;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:50;max-width:90vw;box-shadow:0 8px 30px rgba(0,0,0,.4)}
@@ -80,13 +104,12 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
   <div class="top">
     <h2 id="rTitle"></h2>
     <button id="bMic" class="pri">🎤 Mikrofonu aç</button>
+    <button id="bSound" class="pri hide">🔊 Sesi açmak için dokun</button>
     <button id="bCopy">Davet linkini kopyala</button>
     <button id="bEnd" class="hide">Oyunu bitir</button>
     <button id="bLeave">Ayrıl</button>
   </div>
-  <div class="app">
-    <main id="main"></main>
-    <aside class="side">
+  <div class="app" id="app" data-tab="a">
       <style>
       .mem{padding:6px 0;border-bottom:1px solid var(--line)}
       .mr{display:flex;align-items:center;gap:8px}
@@ -108,7 +131,6 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
       .spk.talk{background:#2fc46b;box-shadow:0 0 0 4px rgba(47,196,107,.3)}
       .vnote{font-size:13px;color:var(--mut);margin:6px 0 0}
       </style>
-      <div class="box" id="bxVoice"><h3>Sesli sohbet</h3><button id="bSound" class="pri hide" style="width:100%;margin-bottom:8px">🔊 Sesi açmak için dokun</button><div id="micLvl"></div><div id="mems"></div><p class="vnote" id="vNote">Mikrofonunu açınca herkes seni duyar. Sesi açmak için bir kez sayfaya dokunman gerekebilir.</p></div>
       <style>
       .sc{width:100%;border-collapse:collapse;font-size:14px}
       .sc th,.sc td{padding:4px 6px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
@@ -116,7 +138,6 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
       .sc tfoot td{font-weight:700;border:0}
       .scw{overflow-x:auto}
       </style>
-      <div class="box" id="bxScore"><h3>Skor</h3><div class="scw" id="score"><p class="vnote">Oyun başlayınca burada görünür. Az puan iyidir.</p></div></div>
       <style>
       .feed{height:170px;overflow-y:auto;font-size:14px;display:flex;flex-direction:column;gap:3px;overscroll-behavior:contain}
       .feed>div{flex:none}
@@ -125,24 +146,22 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
       .feed .warn{color:var(--c0);font-weight:700;font-size:14px;background:light-dark(#fde8ea,#3a1418);border-radius:6px;padding:3px 6px}
       .feed b{font-weight:500}
       .feed .me b{color:light-dark(#8a5b00,var(--acc))}
-      .bh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.bh h3{margin:0;white-space:nowrap}
+      .bh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 8px;margin-bottom:8px}.bh h3{margin:0;white-space:nowrap}
       .nset{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--mut)}
       .nset input{width:70px;min-height:24px;padding:0;border:0;background:none;accent-color:var(--acc)}
       .nset b{font-weight:500;width:3em;text-align:right}
-      @media(min-width:941px){
-        .side{position:sticky;top:8px;height:calc(100vh - 16px);display:flex;flex-direction:column;gap:10px}
-        .side>.box{display:flex;flex-direction:column;min-height:0}
-        #bxVoice{flex:0 1 auto;max-height:40%;overflow-y:auto}
-        #bxScore{flex:0 0 auto;max-height:22%;overflow-y:auto}
-        #bxEv{flex:1 1 0;min-height:110px}
-        #bxChat{flex:1.4 1 0;min-height:150px}
-        .side .feed{flex:1 1 auto;height:auto;min-height:0}
-      }
       .cform{display:flex;gap:6px}.cform input{flex:1;width:auto}.cform button{flex:none}
       </style>
-      <div class="box" id="bxEv"><div class="bh"><h3>Oyun bildirimleri</h3><label class="nset" title="Bildirim sesi"><span id="nIc">🔔</span><input type="range" id="nVol" min="0" max="100" step="10" aria-label="Bildirim sesi seviyesi"><b id="nVolV"></b></label></div><div id="evs" class="feed" aria-live="polite"></div></div>
+    <main id="main"></main>
+    <nav class="tabs" id="tabs" aria-label="Bölümler"><button data-tab="a" class="on">🎙 Ses ve sohbet<b class="bdg hide" id="bdgA"></b></button><button data-tab="b">🏆 Skor ve bildirimler<b class="bdg hide" id="bdgB"></b></button></nav>
+    <aside class="col colA" aria-label="Sesli sohbet ve mesajlar">
+      <div class="box" id="bxVoice"><h3>Sesli sohbet</h3><div id="micLvl"></div><div id="mems"></div><p class="vnote" id="vNote">Mikrofonunu açınca herkes seni duyar. Sesi açmak için bir kez sayfaya dokunman gerekebilir.</p></div>
       <div class="box" id="bxChat"><h3>Sohbet</h3><div id="chat" class="feed"></div>
         <form class="cform" id="cForm"><input id="cIn" maxlength="200" placeholder="Mesaj yaz" autocomplete="off"><button>Gönder</button></form></div>
+    </aside>
+    <aside class="col colB" aria-label="Skor ve oyun bildirimleri">
+      <div class="box" id="bxScore"><h3>Skor</h3><div class="scw" id="score"><p class="vnote">Oyun başlayınca burada görünür. Az puan iyidir.</p></div></div>
+      <div class="box" id="bxEv"><div class="bh"><h3>Oyun bildirimleri</h3><label class="nset" title="Bildirim sesi"><span id="nIc">🔔</span><input type="range" id="nVol" min="0" max="100" step="10" aria-label="Bildirim sesi seviyesi"><b id="nVolV"></b></label></div><div id="evs" class="feed" aria-live="polite"></div></div>
     </aside>
   </div>
 </section>
@@ -734,14 +753,34 @@ setInterval(()=>{
   for(const[id,x]of anals){x.an.getByteTimeDomainData(x.buf);let m=0;for(const v of x.buf)m=Math.max(m,Math.abs(v-128));if(m>14&&!(id===myId&&(muted||srvMuted)))talking.add(id)}
   document.querySelectorAll('.spk').forEach(e=>e.classList.toggle('talk',talking.has(e.dataset.v)));
 },150);
+function micErr(e){
+  const n=e&&e.name;
+  if(n==='NotAllowedError'||n==='SecurityError')return IOS?'Mikrofon izni verilmedi. iPhone’da Ayarlar > Safari > Mikrofon > “Sor” ya da “İzin Ver” seç, sonra sayfayı yenile.':'Mikrofon izni verilmedi. Adres çubuğundaki kilit/ayar simgesinden Mikrofon > İzin ver seç, sonra sayfayı yenile.';
+  if(n==='NotFoundError'||n==='OverconstrainedError')return 'Mikrofon bulunamadı.';
+  if(n==='NotReadableError'||n==='AbortError')return 'Mikrofon başka bir uygulamada kullanılıyor (telefon görüşmesi, WhatsApp vb.). Onu kapatıp tekrar dene.';
+  if(n==='Timeout')return 'Mikrofon izni penceresi yanıtlanmadı. Tekrar dene.';
+  return 'Mikrofon açılamadı ('+(n||'bilinmeyen hata')+'). Sayfayı yenileyip tekrar dene.';
+}
+let micBusy=false;
 $('#bMic').onclick=async()=>{
+  if(actx&&actx.state!=='running')actx.resume().catch(()=>{});
   if(!mic){
-    try{const s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}});
-      rawMic=s.getAudioTracks()[0];mic=rawMic;muted=false;
-      try{if(actx.state!=='running')await actx.resume();const src=actx.createMediaStreamSource(s),d=actx.createMediaStreamDestination();micGain=actx.createGain();micGain.gain.value=micLvl/100;src.connect(micGain).connect(d);procMic=d.stream.getAudioTracks()[0]}catch(e){micGain=null;procMic=null}
-      micRoute(true);analyse(myId,new MediaStream([rawMic]));
-      rawMic.onended=()=>{toast('Mikrofon kapandı. Tekrar açmak için düğmeye bas.');mic=null;rawMic=null;procMic=null;micGain=null;for(const c of calls.values())swap(c,silent);micBtn()};
-    }catch(e){toast('Mikrofon izni alınamadı. Tarayıcı adres çubuğundan izin verip tekrar dene.');return}
+    if(micBusy)return;
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast('Bu tarayıcı mikrofonu desteklemiyor. Linki WhatsApp/Instagram içinden değil, Chrome ya da Safari’de aç.');
+    micBusy=true;const b=$('#bMic');b.textContent='Mikrofon açılıyor…';
+    const ask=c=>Promise.race([navigator.mediaDevices.getUserMedia(c),new Promise((_,j)=>setTimeout(()=>j({name:'Timeout'}),20000))]);
+    let s=null,err=null;
+    try{s=await ask({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){err=e}
+    if(!s&&err&&(err.name==='OverconstrainedError'||err.name==='TypeError'))try{s=await ask({audio:true});err=null}catch(e){err=e}
+    micBusy=false;
+    if(!s){micBtn();return toast(micErr(err))}
+    rawMic=s.getAudioTracks()[0];mic=rawMic;muted=false;procMic=null;micGain=null;
+    try{if(actx){const src=actx.createMediaStreamSource(s),d=actx.createMediaStreamDestination();micGain=actx.createGain();micGain.gain.value=micLvl/100;src.connect(micGain).connect(d);procMic=d.stream.getAudioTracks()[0]}}catch(e){micGain=null;procMic=null}
+    micRoute(true);try{analyse(myId,new MediaStream([rawMic]))}catch(e){}
+    rawMic.onended=()=>{toast('Mikrofon kapandı. Tekrar açmak için düğmeye bas.');mic=null;rawMic=null;procMic=null;micGain=null;for(const c of calls.values())swap(c,silent);micBtn();reportMic()};
+    for(const a of auds.values())a.play().catch(()=>{});
+    setTimeout(soundBtn,500);
+    if(!calls.size)syncCalls();
   }else{if(srvMuted){toast('Yönetici seni susturdu.');return}muted=!muted}
   micEnable();micBtn();renderMicLvl();reportMic();
 };
@@ -762,6 +801,11 @@ function reportMic(){
 }
 
 $('#bSound').onclick=unlockAudio;
+let unA=0,unB=0;
+function setTab(t){$('#app').dataset.tab=t;document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));if(t==='a')unA=0;else unB=0;badges()}
+function badges(){const a=$('#bdgA'),b=$('#bdgB');a.textContent=unA;a.classList.toggle('hide',!unA);b.textContent=unB;b.classList.toggle('hide',!unB)}
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+const hiddenCol=c=>{const e=document.querySelector(c);return !e||e.offsetParent===null};
 {const r=$('#nVol');const upd=()=>{$('#nVolV').textContent=nvol?'%'+nvol:'kapalı';$('#nIc').textContent=nvol?'🔔':'🔕'};r.value=nvol;upd();
  r.oninput=()=>{nvol=+r.value;upd();try{localStorage.setItem('nvol101',nvol)}catch(e){}};r.onchange=()=>tick()}
 
@@ -1013,7 +1057,7 @@ function renderSide(){
   // oyun bildirimleri
   const ev=V.ev||[],evMax=ev.length?ev[ev.length-1].id:0;
   if(lastEv===null||evMax!==lastEv){
-    if(lastEv!==null){const nw=ev.filter(x=>x.id>lastEv);const w=nw.filter(x=>x.w).pop();if(w){beep();toast(w.s)}else if(nw.length)tick()}
+    if(lastEv!==null){const nw=ev.filter(x=>x.id>lastEv);const w=nw.filter(x=>x.w).pop();if(w){beep();toast(w.s)}else if(nw.length)tick();if(nw.length&&hiddenCol('.colB')){unB+=nw.length;badges()}}
     lastEv=evMax;const e=$('#evs');
     e.innerHTML=ev.map(x=>'<div class="'+(x.w?'warn':'sys')+'">'+esc(x.s)+'</div>').join('')||'<div class="sys">Henüz bildirim yok.</div>';
     e.scrollTop=e.scrollHeight;
@@ -1021,7 +1065,7 @@ function renderSide(){
   // sohbet
   const myNk=me?me.nick:'',chMax=V.chat.length?V.chat[V.chat.length-1].id:0;
   if(lastCh===null||chMax!==lastCh){
-    if(lastCh!==null&&V.chat.some(x=>x.id>lastCh&&x.n!==myNk))tick();
+    if(lastCh!==null){const nw=V.chat.filter(x=>x.id>lastCh&&x.n!==myNk);if(nw.length){tick();if(hiddenCol('.colA')){unA+=nw.length;badges();toast(nw[nw.length-1].n+': '+nw[nw.length-1].s)}}}
     lastCh=chMax;const c=$('#chat');
     c.innerHTML=V.chat.map(x=>'<div'+(x.n===myNk?' class="me"':'')+'><b>'+esc(x.n)+':</b> '+esc(x.s)+'</div>').join('')||'<div class="sys">Henüz mesaj yok.</div>';
     c.scrollTop=c.scrollHeight;
