@@ -60,7 +60,7 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
     </div>
     <div class="jwarn hide" id="jWarn"></div>
     <div class="jmsg" id="jMsg" role="status"></div>
-    <div class="jnote">Odayı kuran kişi yöneticidir; sayfasını kapatırsa oda da kapanır.</div>
+    <div class="jnote">Odayı kuran kişi yöneticidir; sayfasını kapatırsa oda da kapanır. Girerken mikrofon izni istenir: hem sesli sohbet hem de aynı Wi-Fi’deki cihazların bağlanabilmesi için izin ver.</div>
   </div>
 </section>
 
@@ -532,21 +532,25 @@ function readJoin(){
   return{n,r};
 }
 function busy(b){$('#bCreate').disabled=b;$('#bJoin').disabled=b}
-$('#bCreate').onclick=()=>{
-  const j=readJoin();if(!j)return;initAudio();busy(true);jmsg('Oda kuruluyor…');
+$('#bCreate').onclick=async()=>{
+  const j=readJoin();if(!j)return;initAudio();busy(true);
+  jmsg('Mikrofon izni isteniyor… (Aynı Wi-Fi’deki telefonların bağlanabilmesi için izin ver.)');
+  await getMic(true);jmsg('Oda kuruluyor…');
   roomName=j.r;peer=new Peer('okey101-'+slug(j.r),PCFG);
-  peer.on('open',id=>{myId=id;isHost=true;G=newGame(id,j.n);enterRoom();broadcast()});
+  peer.on('open',id=>{myId=id;isHost=true;G=newGame(id,j.n);enterRoom();reportMic();broadcast()});
   peer.on('connection',hostAccept);
   peer.on('error',e=>{
     if(!joined){busy(false);jmsg(e.type==='unavailable-id'?'Bu isimde açık bir oda zaten var. "Odaya katıl" ile girebilirsin ya da başka bir ad seç.':'Bağlantı kurulamadı ('+e.type+'). İnternetini kontrol edip tekrar dene.');try{peer.destroy()}catch(x){}}
   });
   wirePeer();
 };
-$('#bJoin').onclick=()=>{
-  const j=readJoin();if(!j)return;initAudio();busy(true);jmsg('Odaya bağlanılıyor…');
+$('#bJoin').onclick=async()=>{
+  const j=readJoin();if(!j)return;initAudio();busy(true);
+  jmsg('Mikrofon izni isteniyor… (Aynı Wi-Fi’de bağlanabilmek için izin ver.)');
+  const gotMic=await getMic(true);jmsg('Odaya bağlanılıyor…');
   roomName=j.r;myNick=j.n;hostId='okey101-'+slug(j.r);peer=new Peer(PCFG);
   joinTO=setTimeout(()=>{if(!joined){busy(false);
-    jmsg(sigOk?'Odayı buldum ama bağlantı kurulamadı. Mobil verideysen Wi-Fi’ye geçip tekrar dene'+(HAS_TURN?'.':'; ya da odayı kuran kişi sitedeki TURN ayarını yapsın.'):'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.');
+    jmsg(sigOk?(gotMic?'Odayı buldum ama bağlantı kurulamadı. Aynı Wi-Fi’deysen modem cihazların birbirine bağlanmasını engelliyor olabilir: mobil veriyle ya da başka bir ağdan dene':'Odayı buldum ama bağlantı kurulamadı. Mikrofon iznini verip tekrar dene; olmazsa mobil veriyle dene')+(HAS_TURN?'.':'. Kalıcı çözüm: odayı kuran kişi sitedeki TURN ayarını yapsın.'):'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.');
     try{peer.destroy()}catch(x){}}},25000);
   peer.on('open',id=>{myId=id;sigOk=true;connectHost()});
   peer.on('error',e=>{
@@ -588,6 +592,7 @@ function enterRoom(){
   $('#rTitle').innerHTML='Oda: '+esc(roomName)+(isHost?'<small>yöneticisin</small>':'');
   history.replaceState(null,'','?oda='+encodeURIComponent(roomName));
   keepAwake();
+  if(rawMic&&myId&&!anals.has(myId))try{analyse(myId,new MediaStream([rawMic]))}catch(e){}
 }
 let kicked=false;
 function kickedOut(){
@@ -788,28 +793,34 @@ function micErr(e){
   if(n==='Timeout')return 'Mikrofon izni penceresi yanıtlanmadı. Tekrar dene.';
   return 'Mikrofon açılamadı ('+(n||'bilinmeyen hata')+'). Sayfayı yenileyip tekrar dene.';
 }
-let micBusy=false;
-$('#bMic').onclick=async()=>{
-  if(actx&&actx.state!=='running')actx.resume().catch(()=>{});
-  if(!mic){
-    if(micBusy)return;
-    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast('Bu tarayıcı mikrofonu desteklemiyor. Linki WhatsApp/Instagram içinden değil, Chrome ya da Safari’de aç.');
-    micBusy=true;const b=$('#bMic');b.textContent='Mikrofon açılıyor…';
+let micBusy=false,micStream=null;
+/* Mikrofonu açar. Not: Chrome, mikrofon izni verilmiş sayfada aynı Wi-Fi'deki cihazlara
+   gerçek yerel adresini gösterir; bu yüzden girişte bağlanmadan önce de çağrılır. */
+async function getMic(quiet){
+  if(mic)return true;if(micBusy)return false;
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){if(!quiet)toast('Bu tarayıcı mikrofonu desteklemiyor. Linki WhatsApp/Instagram içinden değil, Chrome ya da Safari’de aç.');return false}
+  micBusy=true;const b=$('#bMic');b.textContent='Mikrofon açılıyor…';
     const ask=c=>Promise.race([navigator.mediaDevices.getUserMedia(c),new Promise((_,j)=>setTimeout(()=>j({name:'Timeout'}),20000))]);
     let s=null,err=null;
     try{s=await ask({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){err=e}
     if(!s&&err&&(err.name==='OverconstrainedError'||err.name==='TypeError'))try{s=await ask({audio:true});err=null}catch(e){err=e}
     micBusy=false;
-    if(!s){micBtn();return toast(micErr(err))}
-    rawMic=s.getAudioTracks()[0];mic=rawMic;muted=false;procMic=null;micGain=null;
+    if(!s){micBtn();if(!quiet)toast(micErr(err));return false}
+    rawMic=s.getAudioTracks()[0];mic=rawMic;muted=false;procMic=null;micGain=null;micStream=s;
     try{if(actx){const src=actx.createMediaStreamSource(s),d=actx.createMediaStreamDestination();micGain=actx.createGain();micGain.gain.value=micLvl/100;src.connect(micGain).connect(d);procMic=d.stream.getAudioTracks()[0]}}catch(e){micGain=null;procMic=null}
-    micRoute(true);try{analyse(myId,new MediaStream([rawMic]))}catch(e){}
+    micRoute(true);if(myId)try{analyse(myId,new MediaStream([rawMic]))}catch(e){}
     rawMic.onended=()=>{toast('Mikrofon kapandı. Tekrar açmak için düğmeye bas.');mic=null;rawMic=null;procMic=null;micGain=null;for(const c of calls.values())swap(c,silent);micBtn();reportMic()};
     for(const a of auds.values())a.play().catch(()=>{});
     setTimeout(soundBtn,500);
     if(!calls.size)syncCalls();
-  }else{if(srvMuted){toast('Yönetici seni susturdu.');return}muted=!muted}
   micEnable();micBtn();renderMicLvl();reportMic();
+  return true;
+}
+$('#bMic').onclick=async()=>{
+  if(actx&&actx.state!=='running')actx.resume().catch(()=>{});
+  if(!mic){await getMic(false);return}
+  if(srvMuted){toast('Yönetici seni susturdu.');return}
+  muted=!muted;micEnable();micBtn();renderMicLvl();reportMic();
 };
 function micRoute(force){
   if(!rawMic)return;
