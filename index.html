@@ -65,13 +65,16 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
 </section>
 
 <style>
-#room{max-width:1420px;margin:auto;padding:10px 12px 24px}
+#room{max-width:1920px;margin:auto;padding:10px 12px 24px}
 .top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:10px}
 .top h2{margin:0;font-size:20px;flex:1 1 auto}
 .top h2 small{font-weight:400;color:var(--mut);font-size:14px;margin-left:6px}
-.app{display:grid;gap:14px;align-items:start;grid-template-columns:272px minmax(0,1fr) 272px;grid-template-areas:"a m b"}
+.app{display:grid;gap:14px;align-items:start;grid-template-columns:228px minmax(0,1fr) 228px;grid-template-areas:"b m a"}
+@media(min-width:1600px){.app{grid-template-columns:250px minmax(0,1fr) 250px}}
+.col .box{padding:10px 11px;font-size:14px}.col .box h3{font-size:14px}
+.col .mem button{min-height:28px;font-size:12px;padding:0 8px}.col .vol{padding-left:10px}.col .mbtn{padding-left:10px}
 #main{grid-area:m}.colA{grid-area:a}.colB{grid-area:b}
-.col{display:flex;flex-direction:column;gap:10px;position:sticky;top:8px;height:calc(100vh - 16px)}
+.col{display:flex;flex-direction:column;gap:10px;position:sticky;top:8px;height:calc(100vh - 76px);min-height:460px}
 .col>.box{display:flex;flex-direction:column;min-height:0}
 #bxVoice{flex:0 1 auto;max-height:55%;overflow-y:auto}
 #bxChat{flex:1 1 0;min-height:170px}
@@ -92,7 +95,7 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
   .app[data-tab=a] .colB,.app[data-tab=b] .colA{display:none}
 }
 @media(min-width:760px) and (max-width:1199px){
-  .app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"m m" "a b"}
+  .app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"m m" "b a"}
   .tabs{display:none}
   .app[data-tab] .colA,.app[data-tab] .colB{display:flex}
 }
@@ -141,7 +144,7 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
       <style>
       .feed{height:170px;overflow-y:auto;font-size:14px;display:flex;flex-direction:column;gap:3px;overscroll-behavior:contain}
       .feed>div{flex:none}
-      #chat{margin-bottom:8px;height:200px}
+      #chat{margin-top:8px;height:200px}
       .feed .sys{color:var(--mut);font-size:13px}
       .feed .warn{color:var(--c0);font-weight:700;font-size:14px;background:light-dark(#fde8ea,#3a1418);border-radius:6px;padding:3px 6px}
       .feed b{font-weight:500}
@@ -156,8 +159,8 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
     <nav class="tabs" id="tabs" aria-label="Bölümler"><button data-tab="a" class="on">🎙 Ses ve sohbet<b class="bdg hide" id="bdgA"></b></button><button data-tab="b">🏆 Skor ve bildirimler<b class="bdg hide" id="bdgB"></b></button></nav>
     <aside class="col colA" aria-label="Sesli sohbet ve mesajlar">
       <div class="box" id="bxVoice"><h3>Sesli sohbet</h3><div id="micLvl"></div><div id="mems"></div><p class="vnote" id="vNote">Mikrofonunu açınca herkes seni duyar. Sesi açmak için bir kez sayfaya dokunman gerekebilir.</p></div>
-      <div class="box" id="bxChat"><h3>Sohbet</h3><div id="chat" class="feed"></div>
-        <form class="cform" id="cForm"><input id="cIn" maxlength="200" placeholder="Mesaj yaz" autocomplete="off"><button>Gönder</button></form></div>
+      <div class="box" id="bxChat"><h3>Sohbet</h3><form class="cform" id="cForm"><input id="cIn" maxlength="200" placeholder="Mesaj yaz" autocomplete="off"><button>Gönder</button></form>
+        <div id="chat" class="feed"></div></div>
     </aside>
     <aside class="col colB" aria-label="Skor ve oyun bildirimleri">
       <div class="box" id="bxScore"><h3>Skor</h3><div class="scw" id="score"><p class="vnote">Oyun başlayınca burada görünür. Az puan iyidir.</p></div></div>
@@ -219,7 +222,7 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
 </style>
 
 <style>
-.board{background:radial-gradient(ellipse at center,var(--felt),var(--felt2));border-radius:20px;padding:12px;color:#f3eee0;display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) minmax(0,150px);grid-template-areas:". t ." "l c r";gap:10px;min-height:320px}
+.board{background:radial-gradient(ellipse at center,var(--felt),var(--felt2));border-radius:20px;padding:12px;color:#f3eee0;display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) minmax(0,150px);grid-template-areas:". t ." "l c r";grid-template-rows:auto 1fr;gap:12px;min-height:min(52vh,560px)}
 .opp{background:rgba(0,0,0,.26);border-radius:14px;padding:8px 10px;display:grid;gap:4px;align-content:start;border:2px solid transparent}
 .opp.on{border-color:var(--acc);background:rgba(227,167,42,.16)}
 .opp .nm{display:flex;align-items:center;gap:6px;font-weight:700;overflow:hidden;white-space:nowrap}
@@ -231,7 +234,8 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
 .deck{display:flex;align-items:center;gap:8px;background:rgba(0,0,0,.3);border:2px dashed rgba(255,255,255,.3);color:#f3eee0;border-radius:12px;padding:6px 12px;min-height:52px}
 .deck.go{border:2px solid var(--acc);background:rgba(227,167,42,.2)}
 .ind{display:flex;align-items:center;gap:6px;font-size:13px;color:#cfe3d5}
-.melds{display:flex;flex-direction:column;gap:8px;background:rgba(0,0,0,.14);border-radius:14px;padding:10px;min-height:110px}
+.melds{display:flex;flex-direction:column;gap:10px;background:rgba(0,0,0,.14);border-radius:14px;padding:12px;min-height:110px;flex:1}
+@media(min-width:1200px){.melds .mt .tile{width:34px}.melds .mt .tile b{font-size:18px}.melds .mt .tile i{width:6px}.pile .sm,.opp .sm,.ind .sm{width:36px}.pile .sm b,.opp .sm b,.ind .sm b{font-size:19px}.opp .nm{font-size:17px}.deck{font-size:18px}}
 .mg{display:grid;gap:4px}
 .mg>span{font-size:12px;color:#cfe3d5}
 .mrow{display:flex;flex-wrap:wrap;gap:8px}
@@ -747,11 +751,16 @@ function soundBtn(){const b=$('#bSound');if(!b)return;const need=(actx&&actx.sta
 setInterval(soundBtn,1500);
 function dropAudio(id){const a=auds.get(id);if(a){a.srcObject=null;a.remove();auds.delete(id)}const g=gains.get(id);if(g){try{g.disconnect()}catch(e){}gains.delete(id)}anals.delete(id)}
 function analyse(id,s){try{const src=actx.createMediaStreamSource(s),an=actx.createAnalyser();an.fftSize=512;src.connect(an);anals.set(id,{an,buf:new Uint8Array(512)})}catch(e){}}
-const talking=new Set();
+const talking=new Set(),talkAt=new Map();
+setInterval(()=>{if(joined&&!kicked&&!isHost)reportMic()},10000);
 setInterval(()=>{
   talking.clear();
   for(const[id,x]of anals){x.an.getByteTimeDomainData(x.buf);let m=0;for(const v of x.buf)m=Math.max(m,Math.abs(v-128));if(m>14&&!(id===myId&&(muted||srvMuted)))talking.add(id)}
+  const now=Date.now();for(const id of talking)talkAt.set(id,now);
   document.querySelectorAll('.spk').forEach(e=>e.classList.toggle('talk',talking.has(e.dataset.v)));
+  if(V)document.querySelectorAll('.mic[data-v]').forEach(e=>{const m=V.members.find(x=>x.id===e.dataset.v);if(!m)return;
+    const on=m.on&&!m.sm&&(m.id===myId?(!!mic&&!muted&&!srvMuted):(m.mic||now-(talkAt.get(m.id)||0)<6000));
+    if(e.dataset.on!==String(on)){e.dataset.on=on;e.textContent=on?'🎤':'🔇';e.classList.toggle('offm',!on);e.title=m.sm?'Yönetici susturdu':on?'Mikrofon açık':'Mikrofon kapalı'}});
 },150);
 function micErr(e){
   const n=e&&e.name;
@@ -1032,7 +1041,7 @@ function renderSide(){
   if(sig!==memSig){memSig=sig;
     $('#mems').innerHTML=V.members.map(m=>{const other=m.id!==myId,v=volOf(m.id);
       const micOn=m.on&&m.mic&&!m.sm;
-      return '<div class="mem'+(m.on?'':' off')+'"><div class="mr"><span class="spk" data-v="'+esc(m.id)+'"></span><span class="mic'+(micOn?'':' offm')+'" title="'+(m.sm?'Yönetici susturdu':micOn?'Mikrofon açık':'Mikrofon kapalı')+'">'+(micOn?'🎤':'🔇')+'</span><span class="nk">'+esc(m.nick)+(other?'':' (sen)')+'</span>'+(m.sm?'<span class="tag sm">susturuldu</span>':'')+(m.id===V.admin?'<span class="tag">yönetici</span>':'')+'</div>'+
+      return '<div class="mem'+(m.on?'':' off')+'"><div class="mr"><span class="spk" data-v="'+esc(m.id)+'"></span><span class="mic'+(micOn?'':' offm')+'" data-v="'+esc(m.id)+'" title="'+(m.sm?'Yönetici susturdu':micOn?'Mikrofon açık':'Mikrofon kapalı')+'">'+(micOn?'🎤':'🔇')+'</span><span class="nk">'+esc(m.nick)+(other?'':' (sen)')+'</span>'+(m.sm?'<span class="tag sm">susturuldu</span>':'')+(m.id===V.admin?'<span class="tag">yönetici</span>':'')+'</div>'+
       (other&&m.on?'<label class="vol"><span>Duyduğum ses</span><input type="range" min="0" max="200" step="5" value="'+v+'" data-vol="'+esc(m.id)+'" aria-label="'+esc(m.nick)+' ses seviyesi"><b>%'+v+'</b></label>':'')+
       (other?'<div class="mbtn">'+(m.on?'<button data-mute="'+esc(m.id)+'">'+(mutedP.has(m.id)?'Sesini aç (bana)':'Sesini kapat (bana)')+'</button>':'')+
         (adm&&m.id!==V.admin?'<button data-smute="'+esc(m.id)+'">'+(m.sm?'Susturmayı kaldır':'Herkese sustur')+'</button><button class="kick" data-kick="'+esc(m.id)+'">At</button>':'')+'</div>':'')+'</div>'}).join('');
@@ -1067,8 +1076,8 @@ function renderSide(){
   if(lastCh===null||chMax!==lastCh){
     if(lastCh!==null){const nw=V.chat.filter(x=>x.id>lastCh&&x.n!==myNk);if(nw.length){tick();if(hiddenCol('.colA')){unA+=nw.length;badges();toast(nw[nw.length-1].n+': '+nw[nw.length-1].s)}}}
     lastCh=chMax;const c=$('#chat');
-    c.innerHTML=V.chat.map(x=>'<div'+(x.n===myNk?' class="me"':'')+'><b>'+esc(x.n)+':</b> '+esc(x.s)+'</div>').join('')||'<div class="sys">Henüz mesaj yok.</div>';
-    c.scrollTop=c.scrollHeight;
+    c.innerHTML=V.chat.slice().reverse().map(x=>'<div'+(x.n===myNk?' class="me"':'')+'><b>'+esc(x.n)+':</b> '+esc(x.s)+'</div>').join('')||'<div class="sys">Henüz mesaj yok.</div>';
+    c.scrollTop=0;
   }
 }
 
