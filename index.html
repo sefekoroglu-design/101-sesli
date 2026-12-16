@@ -252,10 +252,10 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
 .p-l .olab .spk,.p-r .olab .spk{margin:2px 0}
 .ocol{display:flex;flex-direction:column;align-items:center;gap:6px}
 .p-t .ocol{flex-direction:row}
-.orack{display:grid;gap:2px;padding:5px;border-radius:6px;background:linear-gradient(90deg,var(--wood),var(--wood2));box-shadow:0 3px 8px rgba(0,0,0,.35);border:2px solid transparent}
-.p-t .orack{grid-template-rows:repeat(2,13px);grid-auto-flow:column;grid-auto-columns:10px;background:linear-gradient(var(--wood),var(--wood2))}
-.p-l .orack,.p-r .orack{grid-template-columns:repeat(2,13px);grid-auto-rows:10px}
-.bk{background:linear-gradient(#f3ebd5,#cdbd98);border-radius:2px;box-shadow:0 1px 1px rgba(0,0,0,.3)}
+.orack{display:grid;place-items:center;flex:none;border-radius:6px;background:linear-gradient(90deg,#8a5a33,var(--wood) 45%,var(--wood2));box-shadow:inset 0 -3px 0 rgba(0,0,0,.25),0 3px 8px rgba(0,0,0,.35);border:2px solid transparent}
+.orack span{font-size:12px;font-weight:700;color:#f3e6cc;opacity:.85}
+.p-t .orack{width:190px;height:24px;background:linear-gradient(#8a5a33,var(--wood) 45%,var(--wood2))}
+.p-l .orack,.p-r .orack{width:24px;height:190px}
 .opp.on .orack{border-color:var(--acc);box-shadow:0 0 0 3px rgba(227,167,42,.35),0 3px 8px rgba(0,0,0,.35)}
 .opp.on .olab b{color:var(--acc)}
 .odisc{display:grid;justify-items:center;gap:2px;font-size:11px;color:#cfe3d5}
@@ -275,7 +275,7 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
 .meld{padding:4px;border-radius:8px;background:rgba(255,255,255,.06);border:2px solid transparent;cursor:pointer}
 .meld.tgt{border-color:var(--acc)}
 .empty{font-size:14px;color:#b9d3c3;margin:auto;text-align:center}
-@media(max-width:600px){.board{padding:8px;gap:6px}.p-t .orack{grid-template-rows:repeat(2,10px);grid-auto-columns:8px}.p-l .orack,.p-r .orack{grid-template-columns:repeat(2,10px);grid-auto-rows:8px}.olab b{font-size:14px}.olab{font-size:11px}.p-l,.p-r{gap:3px}.p-l .olab span:not(.spk),.p-r .olab span:not(.spk){display:none}.p-l .odisc,.p-r .odisc{font-size:0}.p-l .odisc .sm,.p-r .odisc .sm{width:24px}.p-l .odisc .sm b,.p-r .odisc .sm b{font-size:13px}.board{grid-template-columns:auto minmax(0,1fr) auto;column-gap:4px}.melds{padding:6px;gap:6px 8px}.melds .mt .tile{width:22px}.melds .mt .tile b{font-size:13px}.meld{padding:2px}}
+@media(max-width:600px){.board{padding:8px;gap:6px}.p-t .orack{width:130px;height:20px}.p-l .orack,.p-r .orack{width:20px;height:130px}.olab b{font-size:14px}.olab{font-size:11px}.p-l,.p-r{gap:3px}.p-l .olab span:not(.spk),.p-r .olab span:not(.spk){display:none}.p-l .odisc,.p-r .odisc{font-size:0}.p-l .odisc .sm,.p-r .odisc .sm{width:24px}.p-l .odisc .sm b,.p-r .odisc .sm b{font-size:13px}.board{grid-template-columns:auto minmax(0,1fr) auto;column-gap:4px}.melds{padding:6px;gap:6px 8px}.melds .mt .tile{width:22px}.melds .mt .tile b{font-size:13px}.meld{padding:2px}}
 </style>
 
 <style>
@@ -1227,7 +1227,7 @@ function renderGame(){
     const ps=me<0&&r===0?'t':pos[r]||'t',cntN=V.counts[i];
     opps+='<div class="opp p-'+ps+(V.turn===i?' on':'')+'">'+
       '<div class="olab"><span class="spk" data-v="'+esc(p.id)+'"></span><b>'+esc(p.nick)+'</b>'+(V.set.team?'<span>Takım '+teamOf(i)+'</span>':'')+'<span>'+cntN+' taş · '+(o==='seri'?'seriden açtı':o==='cift'?'çiftten açtı':'açmadı')+(V.pen[i]?' · ceza '+V.pen[i]:'')+'</span></div>'+
-      '<div class="ocol"><div class="orack" title="'+cntN+' taş">'+'<i class="bk"></i>'.repeat(cntN)+'</div>'+
+      '<div class="ocol"><div class="orack" title="'+cntN+' taş"><span>'+cntN+'</span></div>'+
       '<div class="odisc">attığı'+top(V.disc[i])+'</div></div></div>';
   }
   const myTurn=me>=0&&V.turn===me&&V.phase==='play';
