@@ -108,7 +108,6 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
 <section id="room" class="hide">
   <div class="top">
     <h2 id="rTitle"></h2>
-    <button id="bMic" class="pri">🎤 Mikrofonu aç</button>
     <button id="bSound" class="pri hide">🔊 Sesi açmak için dokun</button>
     <button id="bCopy">Davet linkini kopyala</button>
     <button id="bEnd" class="hide">Oyunu bitir</button>
@@ -125,7 +124,13 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
       #micLvl .vol{padding:0 0 8px}
       .mem:last-child{border:0}
       .mem .nk{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-      .mic{font-size:14px;flex:none;width:1.2em;text-align:center}
+      #mems .micb,#mems .spkb,#mems .kickb{flex:none;width:30px;height:30px;min-height:30px;padding:0;border-radius:9px;display:inline-grid;place-items:center;border:1px solid var(--line);background:var(--card);color:var(--mut)}
+      #mems .micb svg,#mems .spkb svg,#mems .kickb svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+      #mems .micb.st-on{color:#fff;background:#16a34a;border-color:#16a34a}#mems .micb.st-on .sl{display:none}
+      #mems .micb.st-sm{color:#fff;background:var(--c0);border-color:var(--c0)}
+      #mems span.micb{cursor:default}#mems button.micb:hover{filter:brightness(1.08)}
+      #mems .spkb .f{fill:currentColor;stroke:none}#mems .spkb.muted{color:var(--c0);border-color:var(--c0)}#mems .spkb.muted .w,#mems .spkb:not(.muted) .x{display:none}
+      #mems .kickb{color:#fff;background:var(--c0);border-color:var(--c0)}#mems .kickb:hover{filter:brightness(1.1)}
       .mic.offm{filter:grayscale(1);opacity:.8}
       .mbtn{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 0 20px}
       .tag.sm{background:var(--c0);color:#fff}
@@ -170,7 +175,7 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
     <main id="main"></main>
     <nav class="tabs" id="tabs" aria-label="Bölümler"><button data-tab="a" class="on">🎙 Ses ve sohbet<b class="bdg hide" id="bdgA"></b></button><button data-tab="b">🏆 Skor ve bildirimler<b class="bdg hide" id="bdgB"></b></button></nav>
     <aside class="col colA" aria-label="Sesli sohbet ve mesajlar">
-      <div class="box" id="bxVoice"><h3>Sesli sohbet</h3><div id="micLvl"></div><div id="mems"></div><p class="vnote" id="vNote">Mikrofonunu açınca herkes seni duyar. Sesi açmak için bir kez sayfaya dokunman gerekebilir.</p></div>
+      <div class="box" id="bxVoice"><h3>Sesli sohbet</h3><div id="micLvl"></div><div id="mems"></div><p class="vnote" id="vNote"></p></div>
       <div class="box" id="bxChat"><h3>Sohbet</h3><form class="cform" id="cForm"><input id="cIn" maxlength="200" placeholder="Mesaj yaz" autocomplete="off"><button>Gönder</button></form>
         <div id="chat" class="feed"></div></div>
     </aside>
@@ -238,8 +243,14 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
 </style>
 
 <style>
-.board{background:radial-gradient(ellipse at center,var(--felt),var(--felt2));border-radius:20px;padding:12px;color:#f3eee0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:". t ." "l c r";grid-template-rows:auto 1fr;gap:8px 10px;min-height:300px}
+.board{background:radial-gradient(ellipse at center,var(--felt),var(--felt2));border-radius:20px;padding:12px;color:#f3eee0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"tl t tr" "l c r" "bl c br";grid-template-rows:auto 1fr auto;gap:8px 10px;min-height:300px}
 .p-t{grid-area:t}.p-l{grid-area:l}.p-r{grid-area:r}
+.dpile{position:relative;display:grid;place-items:center;width:62px;height:80px;border-radius:10px;border:2px dashed rgba(255,255,255,.28);background:rgba(0,0,0,.18)}
+.dpile .pt{width:48px;cursor:inherit}.dpile .pt b{font-size:26px}.dpile .pt i{width:8px}
+.dpile small{position:absolute;right:-6px;top:-6px;min-width:20px;height:20px;border-radius:10px;background:#0b3a25;color:#cfe3d5;font-size:11px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.25)}
+.dpile.go{border:2px solid var(--acc);background:rgba(227,167,42,.18);box-shadow:0 0 0 4px rgba(227,167,42,.25);cursor:pointer}
+.c-tl{grid-area:tl;justify-self:start;align-self:start}.c-tr{grid-area:tr;justify-self:end;align-self:start}
+.c-bl{grid-area:bl;justify-self:start;align-self:end}.c-br{grid-area:br;justify-self:end;align-self:end}
 /* rakipler: gerçek masa gibi ıstakalarıyla oturur */
 .opp{display:flex;align-items:center;justify-content:center;gap:8px;color:#f3eee0}
 .p-t{flex-direction:column;gap:4px}
@@ -275,11 +286,11 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
 .meld{padding:4px;border-radius:8px;background:rgba(255,255,255,.06);border:2px solid transparent;cursor:pointer}
 .meld.tgt{border-color:var(--acc)}
 .empty{font-size:14px;color:#b9d3c3;margin:auto;text-align:center}
-@media(max-width:600px){.board{padding:8px;gap:6px}.p-t .orack{width:130px;height:20px}.p-l .orack,.p-r .orack{width:20px;height:130px}.olab b{font-size:14px}.olab{font-size:11px}.p-l,.p-r{gap:3px}.p-l .olab span:not(.spk),.p-r .olab span:not(.spk){display:none}.p-l .odisc,.p-r .odisc{font-size:0}.p-l .odisc .sm,.p-r .odisc .sm{width:24px}.p-l .odisc .sm b,.p-r .odisc .sm b{font-size:13px}.board{grid-template-columns:auto minmax(0,1fr) auto;column-gap:4px}.melds{padding:6px;gap:6px 8px}.melds .mt .tile{width:22px}.melds .mt .tile b{font-size:13px}.meld{padding:2px}}
+@media(max-width:600px){.board{padding:8px;gap:6px}.p-t .orack{width:130px;height:20px}.p-l .orack,.p-r .orack{width:20px;height:130px}.olab b{font-size:14px}.olab{font-size:11px}.p-l,.p-r{gap:3px}.p-l .olab span:not(.spk),.p-r .olab span:not(.spk){display:none}.p-l .odisc,.p-r .odisc{font-size:0}.p-l .odisc .sm,.p-r .odisc .sm{width:24px}.p-l .odisc .sm b,.p-r .odisc .sm b{font-size:13px}.board{grid-template-columns:auto minmax(0,1fr) auto;column-gap:4px}.dpile{width:44px;height:58px}.dpile .pt{width:34px}.dpile .pt b{font-size:18px}.melds{padding:6px;gap:6px 8px}.melds .mt .tile{width:22px}.melds .mt .tile b{font-size:13px}.meld{padding:2px}}
 </style>
 
 <style>
-.mine{margin-top:8px;display:grid;grid-template-columns:auto minmax(0,800px) auto;justify-content:center;gap:8px;align-items:end}
+.mine{margin-top:8px;display:grid;grid-template-columns:minmax(0,800px) auto;justify-content:center;gap:8px;align-items:end}
 .mleft .pile,.mright .pile{min-width:80px;padding:5px 6px}
 .mleft,.mright{display:grid;gap:8px;align-content:end;justify-items:stretch}
 .mctr{display:grid;gap:6px;min-width:0}
@@ -381,7 +392,15 @@ function buildMeld(ids,ok,r){
    Seri: uçlara eklenir; okeyin durduğu yerin gerçek taşı verilirse okey işleyene geçer.
    Takım (12-12-12): okey ancak eksik renklerin hepsi işlenip 4 gerçek taş olunca alınır. */
 function tryAdd(m,tiles,ok){
-  if(!m||m.kind==='pair'||!Array.isArray(tiles)||!tiles.length)return null;
+  if(!m||!Array.isArray(tiles)||!tiles.length)return null;
+  if(m.kind==='pair'){
+    // okeyli çift: okeyin eşi olan aynı taşı veren okeyi alır
+    if(tiles.length!==1||isJ(tiles[0],ok))return null;
+    const J=m.ids.filter(t=>isJ(t,ok)),R=m.ids.filter(t=>!isJ(t,ok));
+    if(J.length!==1||R.length!==1)return null;
+    const a=real(R[0],ok),b=real(tiles[0],ok);if(a.c!==b.c||a.n!==b.n)return null;
+    return{m:Object.assign({},m,{ids:[R[0],tiles[0]]}),freed:J};
+  }
   if(m.kind==='run'){
     let ids=m.ids.slice(),s=m.s;const freed=[],rest=tiles.slice();
     let prog=true;
@@ -425,7 +444,7 @@ function newRound(G){
   const b=base(ind);G.ind=ind;G.ok={c:b.c,n:b.n%13+1};
   G.hands=[];for(let i=0;i<N;i++)G.hands.push(deck.splice(0,21));
   const st=(G.dealer+1)%N;G.hands[st].push(deck.pop());
-  Object.assign(G,{deck,turn:st,drew:true,took:null,disc:G.players.map(()=>[]),melds:[],openMax:0,pairMax:0,opened:G.players.map(()=>null),openedAt:G.players.map(()=>-1),pen:G.players.map(()=>0),tn:0,mid:0,phase:'play',last:null});
+  Object.assign(G,{deck,turn:st,drew:true,took:null,disc:G.players.map(()=>[]),melds:[],openMax:0,pairMax:0,pairN:G.players.map(()=>0),tk:G.players.map(()=>[]),opened:G.players.map(()=>null),openedAt:G.players.map(()=>-1),pen:G.players.map(()=>0),tn:0,mid:0,phase:'play',last:null});
   glog(G,(G.scores.length+1)+'. el başladı. '+G.players[st].nick+' 22 taşla başlıyor.');
 }
 function endRound(G,w,elden,okeyle){
@@ -436,7 +455,7 @@ function endRound(G,w,elden,okeyle){
     let v;
     if(i===w)v=-101*mult;
     else if(team&&w!=null&&i===(w+2)%4)v=0;
-    else{v=G.opened[i]?G.hands[i].reduce((a,t)=>a+tval(t,ok),0):202;if(fold&&G.opened[i]==='cift')v*=2;v*=mult}
+    else{v=G.opened[i]?G.hands[i].reduce((a,t)=>a+tval(t,ok),0):202;if(G.opened[i]==='cift'&&(G.pairN[i]||0)<7)v*=2;v*=mult}
     sc.push(v+G.pen[i]);
   }
   G.scores.push(sc);
@@ -457,7 +476,7 @@ function gameAct(G,pi,a){
   case 'take':{
     if(G.drew)return 'Bu tur zaten taş aldın.';
     const p=G.disc[prev];if(!p.length)return 'Alınacak taş yok.';
-    const t=p.pop();H.push(t);G.drew=true;G.took=t;glog(G,nm+' yerden taş aldı.');return}
+    const t=p.pop();H.push(t);G.drew=true;G.took=t;if(G.tk)G.tk[pi].push(t);glog(G,nm+' yerden taş aldı.');return}
   case 'back':
     if(G.took==null||!H.includes(G.took))return 'Geri verilecek taş yok.';
     H.splice(H.indexOf(G.took),1);G.disc[prev].push(G.took);G.took=null;G.drew=false;G.pen[pi]+=101;
@@ -486,7 +505,7 @@ function gameAct(G,pi,a){
     for(const t of all)H.splice(H.indexOf(t),1);
     for(const m of out)G.melds.push(Object.assign({id:G.mid++,owner:pi},m));
     if(!G.opened[pi]){G.opened[pi]=mode;G.openedAt[pi]=G.tn;
-      if(mode==='seri')G.openMax=Math.max(G.openMax||0,openSum);else G.pairMax=Math.max(G.pairMax||0,gs.length);
+      if(mode==='seri')G.openMax=Math.max(G.openMax||0,openSum);else{G.pairMax=Math.max(G.pairMax||0,gs.length);if(G.pairN)G.pairN[pi]=gs.length}
       glog(G,nm+(mode==='cift'?' '+gs.length+' çiftle açtı.':' '+openSum+' ile seriden açtı.')+(fold?' Sonraki açan '+(mode==='cift'?(G.pairMax+1)+' çift':(G.openMax+1))+' ile açmalı.':''))}
     else glog(G,nm+' yere per indirdi.');
     if(all.includes(G.took))G.took=null;return}
@@ -495,9 +514,9 @@ function gameAct(G,pi,a){
     if(!G.opened[pi])return 'Taş işlemek için önce açmalısın.';
     const mi=G.melds.findIndex(x=>x.id===a.m);if(mi<0)return 'Per bulunamadı.';
     const m=G.melds[mi];
-    if(m.kind==='pair')return 'Çiftlere taş işlenmez.';
     if(!hasAll(a.tiles))return 'Bu taşlar elinde değil.';
     const r=tryAdd(m,a.tiles,ok);
+    if(!r&&m.kind==='pair')return 'Çiftlere taş işlenmez; yalnızca okeyli çiftte okeyin yerine aynı taşı verip okeyi alabilirsin.';
     if(!r)return m.kind==='set'&&m.ids.some(t=>isJ(t,ok))?'Bu taş o pere uymuyor. Takımdaki okeyi almak için eksik renklerin hepsini birlikte işlemelisin.':'Bu taş o pere uymuyor. (13’ten sonra 1 gelmez.)';
     if(H.length-a.tiles.length+r.freed.length<1)return 'Bitirmek için elinde atacak bir taş kalmalı.';
     G.melds[mi]=r.m;for(const t of a.tiles)H.splice(H.indexOf(t),1);
@@ -670,18 +689,33 @@ function botDecide(G,pi){
   }
   // yerden alınan taş kullanılamadıysa geri ver
   if(G.took!=null&&H.includes(G.took))return{k:'back'};
-  // atılacak taş: perlere en az zarar veren, işlek olmayan, okey olmayan
+  // atılacak taş: kendi perlerine en az zarar veren ve sağdaki oyuncuya (taşı alacak olana) yaramayacak taş
   if(H.length===1)return{k:'discard',t:H[0]};
+  const np=(pi+1)%N,npOp=G.opened[np],tk=(G.tk&&G.tk[np])||[],npDisc=G.disc[np]||[];
+  const late=(G.deck?G.deck.length:99)<=12;
+  const seen=new Map(),key=t=>{const r=real(t,ok);return r.c*13+r.n-1};
+  const addSeen=t=>{if(!isJ(t,ok))seen.set(key(t),(seen.get(key(t))||0)+1)};
+  G.disc.forEach(d=>d.forEach(addSeen));G.melds.forEach(m=>m.ids.forEach(addSeen));
   const base=bestSeries(H,ok).sum,pairs0=bestPairs(H,ok).groups.length;
   let pick=null;
   for(const t of H){
     if(isJ(t,ok))continue;
-    const rest=H.filter(x=>x!==t);
+    const r=real(t,ok),rest=H.filter(x=>x!==t);
     let loss=base-bestSeries(rest,ok).sum;
     if(op==='cift'||(!op&&pairs0>=4))loss+=(pairs0-bestPairs(rest,ok).groups.length)*30;
     if(G.melds.some(m=>tryAdd(m,[t],ok)))loss+=500;
-    const v=real(t,ok).n;
-    const score=loss*10-v; // eşitlikte büyük sayıyı at (elde kalırsa ceza yazar)
+    // eldeki komşuları: ileride per olabilir
+    let pot=0;
+    for(const x of rest){if(isJ(x,ok))continue;const q=real(x,ok);
+      if(q.c===r.c&&q.n!==r.n&&Math.abs(q.n-r.n)<=2)pot+=1;else if(q.n===r.n&&q.c!==r.c)pot+=1;else if(q.n===r.n&&q.c===r.c)pot+=.8}
+    // sağdakine tehlike: aldığı taşlara yakınsa yüksek, attıklarına yakınsa düşük
+    let dg=0;
+    for(const x of tk){const q=real(x,ok);if(q.c===r.c&&Math.abs(q.n-r.n)<=2)dg+=4;if(q.n===r.n&&q.c!==r.c)dg+=4}
+    for(const x of npDisc){const q=real(x,ok);if(q.c===r.c&&Math.abs(q.n-r.n)<=1)dg-=1.5;if(q.n===r.n)dg-=1.5}
+    if((seen.get(key(t))||0)>=1)dg-=1;
+    if(!npOp)dg+=r.n*.3;else dg*=.3;
+    const press=(late||npOp||op)?r.n*.6:0; // oyun sonu ya da rakip açtıysa büyükleri elden çıkar
+    const score=loss*10+pot*2.2+dg*2.5-press;
     if(!pick||score<pick.s)pick={t,s:score};
   }
   return{k:'discard',t:pick?pick.t:H.find(x=>!isJ(x,ok))||H[0]};
@@ -714,7 +748,7 @@ const slug=s=>s.toLocaleLowerCase('tr').replace(/ç/g,'c').replace(/ğ/g,'g').re
 const cleanNick=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,16)||'Oyuncu';
 let peer=null,myId=null,isHost=false,hostConn=null,conns=new Map(),G=null,V=null,roomName='',joined=false;
 let slots=Array(30).fill(null),sel=new Set(),staged=[],memSig='',lastEv=null,lastCh=null,wasMyTurn=false,confirmT=null,lastTap={t:-1,at:0},prevTbl=null,prevRound=-1;
-const flipped=new Set(),newAt=new Map(),tblNew=new Map(),marked=new Set();
+const flipped=new Set(),newAt=new Map(),tblNew=new Map(),marked=new Set();let rackRound='';
 
 /* ---------- giriş ---------- */
 const qs=new URLSearchParams(location.search);
@@ -1028,9 +1062,7 @@ setInterval(()=>{
   for(const[id,x]of anals){x.an.getByteTimeDomainData(x.buf);let m=0;for(const v of x.buf)m=Math.max(m,Math.abs(v-128));if(m>14&&!(id===myId&&(muted||srvMuted)))talking.add(id)}
   const now=Date.now();for(const id of talking)talkAt.set(id,now);
   document.querySelectorAll('.spk').forEach(e=>e.classList.toggle('talk',talking.has(e.dataset.v)));
-  if(V)document.querySelectorAll('.mic[data-v]').forEach(e=>{const m=V.members.find(x=>x.id===e.dataset.v);if(!m)return;
-    const on=m.on&&!m.sm&&(m.id===myId?(!!mic&&!muted&&!srvMuted):(m.mic||now-(talkAt.get(m.id)||0)<6000));
-    if(e.dataset.on!==String(on)){e.dataset.on=on;e.textContent=on?'🎤':'🔇';e.classList.toggle('offm',!on);e.title=m.sm?'Yönetici susturdu':on?'Mikrofon açık':'Mikrofon kapalı'}});
+  updMicIcons(now);
 },150);
 function micErr(e){
   const n=e&&e.name;
@@ -1047,7 +1079,7 @@ async function micGranted(){try{const p=await navigator.permissions.query({name:
 async function getMic(quiet,startMuted){
   if(mic)return true;if(micBusy)return false;
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){if(!quiet)toast('Bu tarayıcı mikrofonu desteklemiyor. Linki WhatsApp/Instagram içinden değil, Chrome ya da Safari’de aç.');return false}
-  micBusy=true;const b=$('#bMic');b.textContent='Mikrofon açılıyor…';
+  micBusy=true;const b=$('#bMic');if(b)b.textContent='Mikrofon açılıyor…';
     const ask=c=>Promise.race([navigator.mediaDevices.getUserMedia(c),new Promise((_,j)=>setTimeout(()=>j({name:'Timeout'}),20000))]);
     let s=null,err=null;
     try{s=await ask({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){err=e}
@@ -1064,12 +1096,12 @@ async function getMic(quiet,startMuted){
   micEnable();micBtn();renderMicLvl();reportMic();
   return true;
 }
-$('#bMic').onclick=async()=>{
+async function toggleMyMic(){
   if(actx&&actx.state!=='running')actx.resume().catch(()=>{});
   if(!mic){await getMic(false);return}
   if(srvMuted){toast('Yönetici seni susturdu.');return}
   muted=!muted;micEnable();micBtn();renderMicLvl();reportMic();
-};
+}
 function micRoute(force){
   if(!rawMic)return;
   const want=(procMic&&micLvl!==100&&actx&&actx.state==='running')?procMic:rawMic;
@@ -1078,7 +1110,17 @@ function micRoute(force){
 function renderMicLvl(){const w=$('#micLvl');if(!w)return;w.innerHTML='<label class="vol"><span>Mikrofon seviyem</span><input type="range" min="0" max="200" step="5" value="'+micLvl+'" id="micR" aria-label="Mikrofon seviyem"><b id="micV">%'+micLvl+'</b></label>'+(mic&&!micGain?'<p class="vnote">Bu tarayıcıda mikrofon seviyesi ayarlanamıyor.</p>':'');
   $('#micR').oninput=e=>{micLvl=+e.target.value;$('#micV').textContent='%'+micLvl;if(micGain)micGain.gain.value=micLvl/100;micRoute();try{localStorage.setItem('mic101',micLvl)}catch(x){}}}
 let srvMuted=false;
-function micBtn(){const b=$('#bMic');b.textContent=srvMuted?'🔇 Yönetici susturdu':!mic?'🎤 Mikrofonu aç':muted?'🔇 Sesim kapalı':'🎤 Sesim açık';b.classList.toggle('pri',!srvMuted&&(!mic||muted))}
+function updMicIcons(now){
+  if(!V)return;now=now||Date.now();
+  document.querySelectorAll('.micb[data-micv]').forEach(e=>{
+    const m=V.members.find(x=>x.id===e.dataset.micv);if(!m)return;
+    let st;if(!m.on)st='off';else if(m.sm)st='sm';else if(m.id===myId)st=(mic&&!muted&&!srvMuted)?'on':'off';else st=(m.mic||now-(talkAt.get(m.id)||0)<6000)?'on':'off';
+    const adm=V.admin===myId,mine=m.id===myId;
+    const tt=mine?(srvMuted?'Yönetici seni susturdu':st==='on'?'Mikrofonunu kapat':'Mikrofonunu aç'):(adm&&m.id!==V.admin)?(m.sm?'Susturmayı kaldır':'Sustur'):(st==='sm'?'Susturuldu':st==='on'?'Mikrofonu açık':'Mikrofonu kapalı');
+    const cn='micb st-'+st;if(e.className!==cn)e.className=cn;if(e.title!==tt)e.title=tt;
+  });
+}
+function micBtn(){updMicIcons();const b=$('#bMic');if(!b)return;b.textContent=srvMuted?'🔇 Yönetici susturdu':!mic?'🎤 Mikrofonu aç':muted?'🔇 Sesim kapalı':'🎤 Sesim açık';b.classList.toggle('pri',!srvMuted&&(!mic||muted))}
 function micEnable(){const en=!muted&&!srvMuted;if(rawMic)rawMic.enabled=en;if(procMic)procMic.enabled=en}
 function reportMic(){
   const on=!!mic&&!muted&&!srvMuted;
@@ -1142,7 +1184,7 @@ function renderLobby(){
     '<div class="lwrap"><div class="seats">'+seat(0)+seat(1)+seat(2)+seat(3)+'<div class="tb">'+(s.team?'Karşılıklı oturanlar eş':'Herkes kendi için')+'</div></div>'+
     '<div class="lright"><div class="sets">'+
       '<div class="opt"><span>Oyun türü</span>'+seg('team',[[false,'Tekli'],[true,'Eşli (2’ye 2)']])+'<small>Eşlide karşılıklı oturanlar takımdır, puanları toplanır. Eşin bitirirse sen ceza yazmazsın.</small></div>'+
-      '<div class="opt"><span>Katlama</span>'+seg('fold',[[true,'Katlamalı'],[false,'Katlamasız']])+'<small>Katlamalıda elden ya da okeyle bitirmek cezaları ikiye katlar, çiftten açanın cezası da iki katı yazılır.</small></div>'+
+      '<div class="opt"><span>Katlama</span>'+seg('fold',[[true,'Katlamalı'],[false,'Katlamasız']])+'<small>Katlamalıda elden ya da okeyle bitirmek cezaları ikiye katlar; sonraki açan öncekini geçmek zorundadır. Her iki türde de 5-6 çiftle açanın cezası iki kat, 7 ve üstü çiftle açanınki tek kat yazılır.</small></div>'+
       '<div class="opt"><span>El sayısı</span>'+seg('rounds',[1,3,5,7,9,11].map(n=>[n,n]))+'</div>'+
     '</div>'+
     '<div class="lgo">'+(adm?'<button class="pri" id="bStart">Oyunu başlat ('+sat+' kişi)</button>':'<span>Yönetici hazır olunca başlatacak.</span>')+(mySeat<0?'<span>Oynamak için bir sandalyeye otur.</span>':'')+'</div></div></div></div>';
@@ -1161,6 +1203,8 @@ function renderLobby(){
 /* ---------- oyun ---------- */
 function syncRack(hand){
   if(!hand){slots=Array(30).fill(null);return}
+  const rk=V.scores.length+':'+V.ind;
+  if(rk!==rackRound){rackRound=rk;slots=Array(30).fill(null);sel.clear();marked.clear();flipped.clear();newAt.clear()}
   const hs=new Set(hand),had=slots.some(t=>t!=null&&hs.has(t));
   for(let i=0;i<30;i++)if(slots[i]!=null&&!hs.has(slots[i]))slots[i]=null;
   if(!had){slots=Array(30).fill(null);hand.forEach((t,i)=>slots[i]=t);sortRack('seri');flipped.clear();newAt.clear();marked.clear();for(const t of hand)if(isJ(t,V.ok))flipped.add(t)}
@@ -1168,7 +1212,7 @@ function syncRack(hand){
     for(const t of hand)if(!have.has(t)){slots[slots.lastIndexOf(null)]=t;newAt.set(t,Date.now());nw=true;if(isJ(t,V.ok))flipped.add(t)}
     if(nw)setTimeout(()=>{if(!drag)renderRack()},6100)}
   for(const t of[...sel])if(!hs.has(t))sel.delete(t);
-  for(const t of[...flipped])if(!hs.has(t))flipped.delete(t);
+  for(const t of[...flipped])if(!hs.has(t)||!isJ(t,V.ok))flipped.delete(t);
   for(const t of[...marked])if(!hs.has(t))marked.delete(t);
   staged=staged.filter(g=>g.every(t=>hs.has(t)));
 }
@@ -1208,7 +1252,7 @@ function tryDiscard(t){
   if(why&&V.hand.length>1&&confirmT!==t){confirmT=t;setTimeout(()=>{if(confirmT===t)confirmT=null},4000);return toast(why+' Yine de atmak için tekrar at.')}
   confirmT=null;sel.delete(t);act({k:'discard',t});
 }
-function toggleFlip(t){if(!isJ(t,V.ok))return toast('Yalnızca okey ters çevrilebilir.');flipped.has(t)?flipped.delete(t):flipped.add(t);renderRack()}
+function toggleFlip(t){if(!isJ(t,V.ok)&&!flipped.has(t))return toast('Yalnızca okey ters çevrilebilir.');flipped.has(t)?flipped.delete(t):flipped.add(t);renderRack()}
 function groupInfo(g){
   const ok=V.ok,mode=V.opened[V.me],cv=V.opened.includes('cift');
   if(g.length===2&&pairOk(g,ok)&&(mode!=='seri'||cv))return{l:'Çift',p:0,ok:true,pair:true};
@@ -1227,8 +1271,7 @@ function renderGame(){
     const ps=me<0&&r===0?'t':pos[r]||'t',cntN=V.counts[i];
     opps+='<div class="opp p-'+ps+(V.turn===i?' on':'')+'">'+
       '<div class="olab"><span class="spk" data-v="'+esc(p.id)+'"></span><b>'+esc(p.nick)+'</b>'+(V.set.team?'<span>Takım '+teamOf(i)+'</span>':'')+'<span>'+cntN+' taş · '+(o==='seri'?'seriden açtı':o==='cift'?'çiftten açtı':'açmadı')+(V.pen[i]?' · ceza '+V.pen[i]:'')+'</span></div>'+
-      '<div class="ocol"><div class="orack" title="'+cntN+' taş"><span>'+cntN+'</span></div>'+
-      '<div class="odisc">attığı'+top(V.disc[i])+'</div></div></div>';
+      '<div class="ocol"><div class="orack" title="'+cntN+' taş"><span>'+cntN+'</span></div></div></div>';
   }
   const myTurn=me>=0&&V.turn===me&&V.phase==='play';
   const byOwner={};for(const m of V.melds)(byOwner[m.owner]=byOwner[m.owner]||[]).push(m);
@@ -1241,20 +1284,26 @@ function renderGame(){
   for(const o of Object.keys(byOwner))melds+='<div class="mg"><span>'+esc(V.players[o].nick)+'</span><div class="mrow">'+byOwner[o].map(m=>'<div class="meld mt'+(sel.size&&myTurn&&V.opened[me]&&m.kind!=='pair'?' tgt':'')+'" data-m="'+m.id+'">'+m.ids.map(t=>tileHTML(t,tcls(t))).join('')+'</div>').join('')+'</div></div>';
   if(!melds)melds='<div class="empty">Henüz yere açan yok.</div>';
   const okT=V.ok?tileHTML(V.ok.c*26+(V.ok.n-1)*2,'sm'):'';
-  let html='<div class="board">'+opps+'<div class="cen"><div class="drow">'+
+  // atılan taşlar: herkes sağına atar; solundakinin attığı (sol alt) alınır, kendi attığın sağ altta
+  const prevI=(base0-1+N)%N,corner=i=>{const r=(i-base0+N)%N;if(r===0)return 'br';if(i===prevI)return 'bl';return r===1?'tr':'tl'};
+  let piles='';
+  for(let i=0;i<N;i++){
+    const c=corner(i),d=V.disc[i],t=d.length?d[d.length-1]:null,isMe=me>=0&&i===me,isPrev=me>=0&&i===prevI;
+    const go=(isPrev&&myTurn&&!V.drew&&t!=null)||(isMe&&myTurn&&V.drew);
+    piles+='<div class="dpile c-'+c+(go?' go':'')+'"'+(isMe?' id="myDisc"':isPrev?' id="pTake"':'')+' title="'+esc(V.players[i].nick)+(isMe?' (sen)':'')+'">'+(t!=null?tileHTML(t,'pt'):'')+(d.length>1?'<small>'+d.length+'</small>':'')+'</div>';
+  }
+  let html='<div class="board">'+opps+piles+'<div class="cen"><div class="drow">'+
     '<button class="deck'+(myTurn&&!V.drew?' go':'')+'" id="bDeck"><span class="back"></span> Deste: '+V.deckN+'</button>'+
     '<span class="ind">Gösterge '+tileHTML(V.ind,'sm')+'</span><span class="ind">Okey '+okT+'</span>'+
     '</div><div class="melds" id="melds">'+melds+'</div></div></div>';
   if(me>=0){
-    const prev=(me-1+N)%N,pp=V.disc[prev],myD=V.disc[me];
     let st,cls='stat';
     if(V.phase!=='play')st='El bitti.';
-    else if(myTurn){cls+=' me';st=!V.drew?'Sıra sende: desteden çek ya da soldakinin attığı taşı al.':V.took!=null&&V.hand.includes(V.took)?'Yerden aldığın taşı bu tur kullanmalısın (per aç ya da işle).':'Per açabilir, taş işleyebilirsin. Bitirmek için bir taş at.'}
+    else if(myTurn){cls+=' me';st=!V.drew?'Sıra sende: desteden çek ya da solundakinin attığı taşı al (sol alt köşe).':V.took!=null&&V.hand.includes(V.took)?'Yerden aldığın taşı bu tur kullanmalısın (per aç ya da işle).':'Per açabilir, taş işleyebilirsin. Bitirmek için bir taş at.'}
     else st='Sıra '+esc(V.players[V.turn].nick)+'’'+locSuffix(V.players[V.turn].nick)+'.';
     const nS=V.set.fold?Math.max(101,(V.openMax||0)+1):101,nP=V.set.fold?Math.max(5,(V.pairMax||0)+1):5;
     if(!V.opened[me]&&V.phase==='play')st+=' Açmak için en az '+nS+' puan ya da '+nP+' çift.';
     html+='<div class="mine">'+
-      '<div class="mleft"><div class="pile'+(myTurn&&!V.drew&&pp.length?' go':'')+'" id="pTake">Soldakinin attığı'+(pp.length?tileHTML(pp[pp.length-1],'sm'):'<span class="slotp"></span>')+'</div></div>'+
       '<div class="mctr"><div class="'+cls+'">'+st+'</div><div class="acts">'+
         '<span class="cntb" id="cntB"></span><button id="bSeri">Seri diz</button><button id="bCift">Çift diz</button><button id="bFlip">Okeyi çevir</button><button id="bMark" '+(sel.size?'':'disabled')+'>İşaretle</button>'+
         '<button id="bAt" '+(myTurn&&V.drew&&sel.size===1?'':'disabled')+'>Seçileni at</button>'+
@@ -1263,13 +1312,13 @@ function renderGame(){
       '<div class="rack" id="rack"></div>'+
       '<div class="legend"><span><i></i>işaretlediğin taş</span><span><i class="y"></i>yeni gelen taş</span><span>Okeye iki kez dokun: ters çevir</span>'+
       '<details class="how"><summary>Nasıl oynanır?</summary><p class="help">Perler arasında boşluk bırakınca sayaç onları kendiliğinden sayar; araya bozan taş girerse o bölüm sayılmaz. Taşı başka taşın üstüne sürüklersen araya girer. Taşları seçip masadaki bir pere dokunursan işlenir. Okeyin yerindeki gerçek taşı o pere işlersen okey sana gelir. “İşaretle” seçili taşların köşesine işaret koyar.</p></details></div></div>'+
-      '<div class="mright"><div class="cnt" id="cnt"></div>'+
-      '<div class="pile'+(myTurn&&V.drew?' go':'')+'" id="myDisc">Buraya at'+(myD.length?tileHTML(myD[myD.length-1],'sm'):'<span class="slotp"></span>')+'</div></div></div>';
+      '<div class="mright"><div class="cnt" id="cnt"></div></div></div>';
   }else html+='<p class="help" style="margin-top:10px">Bu eli izliyorsun. Bir sonraki oyunda sandalyeye oturabilirsin.</p>';
   $('#main').innerHTML=html;$('#main').classList.add('game');
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
   on('#bDeck',()=>myTurn&&!V.drew&&act({k:'draw'}));
   on('#pTake',()=>myTurn&&!V.drew&&act({k:'take'}));
+  on('#myDisc',()=>{if(myTurn&&V.drew&&sel.size===1){const[t]=sel;tryDiscard(t)}});
   on('#bSeri',()=>{sortRack('seri');renderRack()});
   on('#bCift',()=>{sortRack('cift');renderRack()});
   on('#bAt',()=>{const[t]=sel;tryDiscard(t)});
@@ -1349,19 +1398,22 @@ document.addEventListener('pointerup',e=>endDrag(e,false));
 document.addEventListener('pointercancel',e=>endDrag(e,true));
 
 /* ---------- yan panel ---------- */
+const ICON_MIC='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11.5" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0"/><path d="M12 17v4M8.5 21h7"/><path class="sl" d="M4 4l16 16"/></svg>',ICON_SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="f" d="M11 5 6.5 9H3.5v6h3L11 19z"/><path class="w" d="M15.5 9a4.5 4.5 0 0 1 0 6M18.5 6a8.5 8.5 0 0 1 0 12"/><path class="x" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',ICON_X='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>';
 function renderSide(){
   const adm=V.admin===myId,sig=JSON.stringify([V.members,V.admin,[...mutedP],myId]);
   if(sig!==memSig){memSig=sig;
-    $('#mems').innerHTML=V.members.map(m=>{const other=m.id!==myId,v=volOf(m.id);
-      const micOn=m.on&&m.mic&&!m.sm;
-      return '<div class="mem'+(m.on?'':' off')+'"><div class="mr"><span class="spk" data-v="'+esc(m.id)+'"></span><span class="mic'+(micOn?'':' offm')+'" data-v="'+esc(m.id)+'" title="'+(m.sm?'Yönetici susturdu':micOn?'Mikrofon açık':'Mikrofon kapalı')+'">'+(micOn?'🎤':'🔇')+'</span><span class="nk">'+esc(m.nick)+(other?'':' (sen)')+'</span>'+(m.sm?'<span class="tag sm">susturuldu</span>':'')+(m.id===V.admin?'<span class="tag">yönetici</span>':'')+'</div>'+
-      (other&&m.on?'<label class="vol"><span>Duyduğum ses</span><input type="range" min="0" max="200" step="5" value="'+v+'" data-vol="'+esc(m.id)+'" aria-label="'+esc(m.nick)+' ses seviyesi"><b>%'+v+'</b></label>':'')+
-      (other?'<div class="mbtn">'+(m.on?'<button data-mute="'+esc(m.id)+'">'+(mutedP.has(m.id)?'Sesini aç (bana)':'Sesini kapat (bana)')+'</button>':'')+
-        (adm&&m.id!==V.admin?'<button data-smute="'+esc(m.id)+'">'+(m.sm?'Susturmayı kaldır':'Herkese sustur')+'</button><button class="kick" data-kick="'+esc(m.id)+'">At</button>':'')+'</div>':'')+'</div>'}).join('');
-    $('#mems').querySelectorAll('[data-smute]').forEach(b=>b.onclick=()=>act({k:'smute',id:b.dataset.smute}));
+    $('#mems').innerHTML=V.members.map(m=>{const other=m.id!==myId,v=volOf(m.id),canSm=other&&adm&&m.id!==V.admin;
+      const mic=(other&&!canSm)?'<span class="micb" data-micv="'+esc(m.id)+'">'+ICON_MIC+'</span>':'<button class="micb" data-micv="'+esc(m.id)+'" data-mic="'+esc(m.id)+'">'+ICON_MIC+'</button>';
+      return '<div class="mem'+(m.on?'':' off')+'"><div class="mr"><span class="spk" data-v="'+esc(m.id)+'"></span>'+mic+
+        '<span class="nk">'+esc(m.nick)+(other?'':' (sen)')+'</span>'+(m.id===V.admin?'<span class="tag">yönetici</span>':'')+
+        (other&&m.on?'<button class="spkb'+(mutedP.has(m.id)?' muted':'')+'" data-mute="'+esc(m.id)+'" title="'+(mutedP.has(m.id)?'Sesini aç (sadece senin için)':'Sesini kapat (sadece senin için)')+'">'+ICON_SPK+'</button>':'')+
+        (canSm?'<button class="kickb" data-kick="'+esc(m.id)+'" title="Oyuncuyu at">'+ICON_X+'</button>':'')+'</div>'+
+        (other&&m.on?'<label class="vol" title="Duyduğum ses"><input type="range" min="0" max="200" step="5" value="'+v+'" data-vol="'+esc(m.id)+'" aria-label="'+esc(m.nick)+' ses seviyesi"><b>%'+v+'</b></label>':'')+'</div>'}).join('');
+    $('#mems').querySelectorAll('[data-mic]').forEach(b=>b.onclick=()=>{const id=b.dataset.mic;if(id===myId)toggleMyMic();else act({k:'smute',id})});
     $('#mems').querySelectorAll('[data-mute]').forEach(b=>b.onclick=()=>{const id=b.dataset.mute;mutedP.has(id)?mutedP.delete(id):mutedP.add(id);applyVol(id);renderSide()});
     $('#mems').querySelectorAll('[data-vol]').forEach(r=>r.oninput=()=>{const id=r.dataset.vol,m=V.members.find(m=>m.id===id);if(!m)return;vols[m.nick]=+r.value;r.nextElementSibling.textContent='%'+r.value;applyVol(id);try{localStorage.setItem('vol101',JSON.stringify(vols))}catch(e){}});
-    $('#mems').querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Emin misin?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='At'}},3000);return}act({k:'kick',id:b.dataset.kick})});
+    $('#mems').querySelectorAll('[data-kick]').forEach(b=>b.onclick=()=>act({k:'kick',id:b.dataset.kick}));
+    updMicIcons();
   }
   const me=V.members.find(m=>m.id===myId);
   micBtn();if(!$('#micR'))renderMicLvl();
