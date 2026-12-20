@@ -290,17 +290,19 @@ input{min-height:44px;border-radius:10px;border:1px solid var(--line);background
 </style>
 
 <style>
-.mine{margin-top:8px;display:grid;grid-template-columns:minmax(0,800px) auto;justify-content:center;gap:8px;align-items:end}
+.mine{margin-top:8px;display:grid;grid-template-columns:minmax(0,800px);justify-content:center;gap:8px;align-items:end}
+.acts{align-items:center}
 .mleft .pile,.mright .pile{min-width:80px;padding:5px 6px}
 .mleft,.mright{display:grid;gap:8px;align-content:end;justify-items:stretch}
 .mctr{display:grid;gap:6px;min-width:0}
-.cnt{display:grid;grid-template-columns:1fr;gap:6px;min-width:88px}
+.cnt{display:flex;gap:6px;margin-left:auto}
 .cntb{display:contents}
 .cntb button.pri:disabled{background:var(--card);color:var(--mut);border-color:var(--line)}
-.cc{display:grid;grid-template-columns:auto 1fr;align-items:baseline;column-gap:4px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px 8px}
-.cc span{font-size:12px;color:var(--mut);grid-row:1/3}.cc b{font-size:22px;line-height:1.1;text-align:right;font-variant-numeric:tabular-nums}.cc small{grid-column:2;text-align:right;font-size:11px;color:var(--mut)}
+.cc{display:flex;align-items:baseline;gap:5px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:3px 10px;min-height:34px}
+.cc span{font-size:12px;color:var(--mut)}.cc b{font-size:20px;line-height:1.2;font-variant-numeric:tabular-nums}.cc small{font-size:11px;color:var(--mut)}
 .cc.okk{border-color:#16a34a;background:light-dark(#e7f7ec,#12301d)}.cc.okk b{color:#16a34a}
-@media(max-width:900px){.mine{grid-template-columns:1fr 1fr;align-items:stretch}.mctr{grid-column:1/-1;order:-2}.mright{display:contents}.cnt{grid-column:1/-1;order:-1;min-width:0;grid-template-columns:1fr 1fr}.cc{display:flex;align-items:baseline;justify-content:center;gap:6px;padding:5px 8px}.cc b{font-size:20px}.mleft{display:grid}}
+@media(max-width:900px){.mine{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cnt{width:100%;margin-left:0}.cc{flex:1;justify-content:center}}
 .mybar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
 .pile{display:grid;justify-items:center;gap:3px;background:var(--card);border:2px dashed var(--line);border-radius:12px;padding:6px 8px;font-size:12px;color:var(--mut);min-width:74px;text-align:center}
 .pile.go{border:2px solid var(--acc);cursor:pointer}
@@ -1308,11 +1310,12 @@ function renderGame(){
         '<span class="cntb" id="cntB"></span><button id="bSeri">Seri diz</button><button id="bCift">Çift diz</button><button id="bFlip">Okeyi çevir</button><button id="bMark" '+(sel.size?'':'disabled')+'>İşaretle</button>'+
         '<button id="bAt" '+(myTurn&&V.drew&&sel.size===1?'':'disabled')+'>Seçileni at</button>'+
         (myTurn&&V.took!=null&&V.hand.includes(V.took)?'<button id="bBack">Geri ver (+101)</button>':'')+
+        '<div class="cnt" id="cnt"></div>'+
       '</div>'+
       '<div class="rack" id="rack"></div>'+
       '<div class="legend"><span><i></i>işaretlediğin taş</span><span><i class="y"></i>yeni gelen taş</span><span>Okeye iki kez dokun: ters çevir</span>'+
       '<details class="how"><summary>Nasıl oynanır?</summary><p class="help">Perler arasında boşluk bırakınca sayaç onları kendiliğinden sayar; araya bozan taş girerse o bölüm sayılmaz. Taşı başka taşın üstüne sürüklersen araya girer. Taşları seçip masadaki bir pere dokunursan işlenir. Okeyin yerindeki gerçek taşı o pere işlersen okey sana gelir. “İşaretle” seçili taşların köşesine işaret koyar.</p></details></div></div>'+
-      '<div class="mright"><div class="cnt" id="cnt"></div></div></div>';
+      '</div>';
   }else html+='<p class="help" style="margin-top:10px">Bu eli izliyorsun. Bir sonraki oyunda sandalyeye oturabilirsin.</p>';
   $('#main').innerHTML=html;$('#main').classList.add('game');
   const on=(id,f)=>{const e=$(id);if(e)e.onclick=f};
